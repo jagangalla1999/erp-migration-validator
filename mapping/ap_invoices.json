@@ -1,0 +1,18 @@
+{
+  "name": "AP invoices: legacy ERP -> cloud ERP",
+  "source_key": "INVOICE_ID",
+  "target_key": "invoice_num",
+  "fields": [
+    {"source": "VENDOR_ID",    "target": "supplier_number", "transform": "replace:V:S", "required": true},
+    {"source": "INVOICE_DATE", "target": "invoice_date",    "transform": "date:%d-%b-%Y:%Y-%m-%d", "required": true},
+    {"source": "FUND_CODE",    "target": "segment_fund",    "transform": "none", "required": true,
+     "allowed": ["110000", "120000", "210000", "310000", "410000"]},
+    {"source": "ORGN_CODE",    "target": "segment_org",     "transform": "none", "required": true},
+    {"source": "ACCT_CODE",    "target": "segment_account", "transform": "none", "required": true},
+    {"source": "AMOUNT",       "target": "invoice_amount",  "transform": "number", "required": true, "tolerance": 0.01},
+    {"source": "STATUS_IND",   "target": "invoice_status",  "transform": "map:P=PAID,O=OPEN,C=CANCELLED", "required": true}
+  ],
+  "control_totals": [
+    {"source": "AMOUNT", "target": "invoice_amount", "group_by": ["FUND_CODE", "segment_fund"]}
+  ]
+}
